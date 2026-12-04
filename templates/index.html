@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Integritas Data Medis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .hero-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .pulse-icon {
+            color: #00f2fe;
+            animation: pulse 1.8s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .menu-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 30px 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            display: block;
+            height: 100%;
+        }
+        .menu-card:hover {
+            transform: translateY(-8px);
+            background: rgba(0, 242, 254, 0.15);
+            border-color: #00f2fe;
+            box-shadow: 0 10px 25px rgba(0, 242, 254, 0.3);
+            color: white;
+        }
+        .menu-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: #4facfe;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="hero-title"><i class="fa-solid fa-heart-pulse pulse-icon me-3"></i>Medical Data Integrity System</h1>
+        <p class="lead text-info">Simulasi Parity Check & Hamming Code (7,4) pada Rekam Medis Pasien</p>
+    </div>
+
+    <div class="row g-4 justify-content-center mt-3">
+        <!-- Opsi 1: Tambah Data Pasien -->
+        <div class="col-md-6 col-lg-3">
+            <a href="{{ url_for('tambah_pasien') }}" class="menu-card text-center">
+                <i class="fa-solid fa-user-plus menu-icon"></i>
+                <h3 class="fw-bold">1. Tambah Data Pasien</h3>
+                <p class="text-white-50 mt-2">Input dan simpan rekam medis pasien baru sebagai codeword valid ke bank data.</p>
+            </a>
+        </div>
+
+        <!-- Opsi 2: Periksa / Cari Data Pasien -->
+        <div class="col-md-6 col-lg-3">
+            <a href="{{ url_for('cek_pasien') }}" class="menu-card text-center">
+                <i class="fa-solid fa-file-medical-search menu-icon"></i>
+                <h3 class="fw-bold">2. Cari / Cek Data Pasien</h3>
+                <p class="text-white-50 mt-2">Uji integritas data medis, deteksi paritas bit, dan jalankan simulasi Hamming Code.</p>
+            </a>
+        </div>
+
+        <!-- Opsi 3: Bank Data Pasien -->
+        <div class="col-md-6 col-lg-3">
+            <a href="{{ url_for('bank_data') }}" class="menu-card text-center">
+                <i class="fa-solid fa-hospital-user menu-icon"></i>
+                <h3 class="fw-bold">3. Bank Data Pasien</h3>
+                <p class="text-white-50 mt-2">Lihat daftar seluruh codeword data pasien tersimpan (15 data per halaman).</p>
+            </a>
+        </div>
+
+        <!-- Opsi 4: Materi Konsep Dasar -->
+        <div class="col-md-6 col-lg-3">
+            <a href="{{ url_for('materi') }}" class="menu-card text-center">
+                <i class="fa-solid fa-book-open-reader menu-icon"></i>
+                <h3 class="fw-bold">4. Materi Konsep Dasar</h3>
+                <p class="text-white-50 mt-2">Pelajari teori dasar Parity Check dan cara kerja koreksi error Hamming Code (7,4).</p>
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

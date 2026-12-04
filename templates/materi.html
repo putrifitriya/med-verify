@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materi Konsep Dasar - Parity Check & Hamming Code (7,4)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { min-height: 100vh; color: #212529; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; overflow-x: hidden; background: #0b1920; }
+        .bg-photo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; animation: gentlePan 14s ease-in-out infinite alternate; }
+        @keyframes gentlePan { 0% { transform: scale(1); } 100% { transform: scale(1.07) translate(-1%, -1%); } }
+        .bg-dimmer { position: fixed; inset: 0; background: rgba(10, 22, 30, 0.65); z-index: 1; }
+        .content-wrap { position: relative; z-index: 2; }
+        .font-yowa-title { font-family: 'Fraunces', Georgia, serif; font-weight: 900; color: #fdf3c7; text-shadow: 0 4px 16px rgba(0,0,0,0.65); }
+        .font-yowa-sub { font-family: 'Montserrat', sans-serif; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #d6eadf; }
+        .concept-card { border: none; border-radius: 14px; overflow: hidden; background: rgba(255, 255, 255, 0.95); }
+        .bit-pill { display: inline-block; font-family: 'Courier New', Courier, monospace; font-weight: bold; padding: 4px 10px; border-radius: 6px; background: #212529; color: #00f2fe; }
+        .table-box th, .table-box td { vertical-align: middle; }
+
+        .materi-seq { opacity: 0; transform: translateY(24px); transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+        .materi-seq.show { opacity: 1; transform: translateY(0); }
+
+        .materi-scroll-card { opacity: 0; transform: translateY(42px) scale(0.985); transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+        .materi-scroll-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+    </style>
+</head>
+<body>
+<img class="bg-photo" src="{{ url_for('static', filename='foto4.jpeg') }}" alt="Background">
+<div class="bg-dimmer"></div>
+
+<div class="container py-5 content-wrap">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 id="materiTitle" class="font-yowa-title fs-2 mb-1 materi-seq"><i class="fa-solid fa-book-open-reader text-info me-2"></i>Materi Konsep Dasar Teori Koding</h2>
+            <p id="materiSubtitle" class="font-yowa-sub small mb-0 materi-seq">Memahami Metode Deteksi (Parity Check) dan Koreksi Kesalahan Bit (Hamming Code 7,4)</p>
+        </div>
+        <a id="materiBackBtn" href="{{ url_for('index') }}" class="btn btn-outline-light mt-2 mt-md-0 materi-seq">
+            <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Beranda
+        </a>
+    </div>
+
+    <!-- Kotak 1 -->
+    <div id="materiBox1" class="card concept-card shadow mb-4 materi-seq">
+        <div class="card-header bg-dark text-white fw-bold fs-5">
+            <i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>Mengapa Kita Membutuhkan Metode Ini?
+        </div>
+        <div class="card-body p-4">
+            <p class="mb-2">Di dalam komputer, setiap huruf, angka, dan tanda baca disimpan dalam bentuk deretan kode biner <strong>0</strong> dan <strong>1</strong> (sepanjang 8-bit untuk setiap karakter ASCII).</p>
+            <p class="mb-0">Ketika data dikirim, disimpan, atau terjadi kesalahan pengetikan (<em>noise / human error</em>), satu atau lebih angka biner bisa terbalik—angka <code>0</code> berubah menjadi <code>1</code>, atau sebaliknya. Perubahan 1 bit saja dapat mengubah huruf <strong>'o'</strong> menjadi <strong>'i'</strong> sehingga merusak keakuratan data rekam medis pasien. Untuk mengatasi hal itu, digunakan dua metode berikut:</p>
+        </div>
+    </div>
+
+    <!-- Kotak 2 -->
+    <div id="materiBox2" class="card concept-card shadow mb-4 materi-seq">
+        <div class="card-header bg-warning text-dark fw-bold fs-5">
+            <i class="fa-solid fa-check-double me-2"></i>1. Konsep Dasar Parity Check (Deteksi Error)
+        </div>
+        <div class="card-body p-4">
+            <p><strong>Parity Check</strong> adalah metode paling sederhana untuk <strong>mendeteksi apakah suatu data mengalami kerusakan atau tidak</strong> dengan cara menghitung total kemunculan angka <strong>'1'</strong> pada deretan biner karakter tersebut.</p>
+            <div class="row g-3 my-3">
+                <div class="col-md-6">
+                    <div class="p-3 border rounded bg-light h-100">
+                        <h6 class="fw-bold text-primary"><i class="fa-solid fa-1 me-1"></i> Paritas Genap (Even Parity)</h6>
+                        <p class="small mb-2">Aturan ini mewajibkan jumlah angka <strong>'1'</strong> di dalam paket data harus selalu berjumlah <strong>GENAP</strong> (0, 2, 4, 6, 8).</p>
+                        <ul class="small mb-0">
+                            <li>Jika jumlah bit <code>1</code> = <strong>Genap</strong> → Status <strong>VALID</strong> (Bit Paritas = <code>0</code>).</li>
+                            <li>Jika jumlah bit <code>1</code> = <strong>Ganjil</strong> → Status <strong>ERROR</strong> (Bit Paritas = <code>1</code>).</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 border rounded bg-light h-100">
+                        <h6 class="fw-bold text-primary"><i class="fa-solid fa-2 me-1"></i> Paritas Ganjil (Odd Parity)</h6>
+                        <p class="small mb-2">Kebalikan dari paritas genap, aturan ini mewajibkan jumlah angka <strong>'1'</strong> harus selalu berjumlah <strong>GANJIL</strong> (1, 3, 5, 7).</p>
+                        <ul class="small mb-0">
+                            <li>Jika jumlah bit <code>1</code> = <strong>Ganjil</strong> → Status <strong>VALID</strong>.</li>
+                            <li>Jika jumlah bit <code>1</code> = <strong>Genap</strong> → Status <strong>ERROR</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="alert alert-secondary mb-0">
+                <strong><i class="fa-solid fa-circle-info me-1"></i> Kelebihan &amp; Keterbatasan Parity Check:</strong><br>
+                Parity Check sangat cepat untuk mengetahui <em>"apakah data ini rusak?"</em>, tetapi <strong>tidak tahu di posisi bit ke berapa letak kerusakannya</strong> dan tidak bisa memperbaikinya sendiri. Untuk memperbaikinya, kita memerlukan <strong>Hamming Code (7,4)</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- Kotak 3 (Muncul saat di-scroll) -->
+    <div id="materiBox3" class="card concept-card shadow mb-4 materi-scroll-card">
+        <div class="card-header bg-primary text-white fw-bold fs-5">
+            <i class="fa-solid fa-screwdriver-wrench me-2"></i>2. Konsep Dasar Hamming Code (7,4) (Deteksi &amp; Koreksi Error)
+        </div>
+        <div class="card-body p-4">
+            <p><strong>Hamming Code (7,4)</strong> adalah metode pengkodean yang tidak hanya mampu mendeteksi adanya kesalahan, tetapi juga mampu <strong>menemukan lokasi pasti bit yang rusak</strong> dan <strong>memperbaikinya secara otomatis</strong> (<em>Single Error Correction</em>).</p>
+            <h6 class="fw-bold text-dark mt-3"><i class="fa-solid fa-puzzle-piece text-primary me-1"></i> A. Posisi Bit Paritas dan Bit Data pada Paket 7-Bit</h6>
+            <p class="small mb-2">Angka <strong>(7,4)</strong> berarti setiap paket terdiri dari <strong>7 posisi bit</strong> (nomor urut <strong>1 sampai 7</strong>), yang tersusun dari <strong>4 bit data asli</strong> ditambah <strong>3 bit paritas (P1, P2, P3)</strong>. Penempatan posisinya mengikuti pola <strong>kelipatan pangkat 2</strong>:</p>
+            <ul class="small mb-3">
+                <li><strong>Bit Paritas (P)</strong> ditempatkan khusus pada <strong>posisi pangkat 2</strong> (2<sup>0</sup>=1, 2<sup>1</sup>=2, 2<sup>2</sup>=4): Posisi 1 (P1), Posisi 2 (P2), dan Posisi 4 (P3).</li>
+                <li><strong>Bit Data Asli (d1, d2, d3, d4)</strong> ditempatkan di <strong>posisi 3, 5, 6, dan 7</strong>.</li>
+            </ul>
+            <div class="table-responsive mb-3">
+                <table class="table table-bordered table-sm text-center table-box bg-white">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>Urutan Posisi Paket (7-Bit)</th>
+                            <th class="bg-warning text-dark">Posisi 1 (2<sup>0</sup>)</th>
+                            <th class="bg-warning text-dark">Posisi 2 (2<sup>1</sup>)</th>
+                            <th class="bg-info text-dark">Posisi 3 (1+2)</th>
+                            <th class="bg-warning text-dark">Posisi 4 (2<sup>2</sup>)</th>
+                            <th class="bg-info text-dark">Posisi 5 (1+4)</th>
+                            <th class="bg-info text-dark">Posisi 6 (2+4)</th>
+                            <th class="bg-info text-dark">Posisi 7 (1+2+4)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-bold">Jenis &amp; Simbol Bit</td>
+                            <td class="fw-bold text-danger">Bit Paritas 1 (P1)</td>
+                            <td class="fw-bold text-danger">Bit Paritas 2 (P2)</td>
+                            <td class="fw-bold text-primary">Bit Data 1 (d1)</td>
+                            <td class="fw-bold text-danger">Bit Paritas 3 (P3)</td>
+                            <td class="fw-bold text-primary">Bit Data 2 (d2)</td>
+                            <td class="fw-bold text-primary">Bit Data 3 (d3)</td>
+                            <td class="fw-bold text-primary">Bit Data 4 (d4)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <h6 class="fw-bold text-dark mt-4"><i class="fa-solid fa-shield-halved text-primary me-1"></i> B. Rumus Tiga Bit Paritas (P1, P2, P3)</h6>
+            <div class="table-responsive mb-3">
+                <table class="table table-bordered table-sm text-center table-box bg-white">
+                    <thead class="table-dark">
+                        <tr><th>Bit Paritas</th><th>Rumus XOR (Paritas Genap)</th><th>Posisi Data yang Diawasi</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="fw-bold text-primary">P1</td><td><code>d1 ⊕ d2 ⊕ d4</code></td><td>Bit data ke-1, ke-2, dan ke-4 dalam blok (Posisi 3, 5, 7)</td></tr>
+                        <tr><td class="fw-bold text-primary">P2</td><td><code>d1 ⊕ d3 ⊕ d4</code></td><td>Bit data ke-1, ke-3, dan ke-4 dalam blok (Posisi 3, 6, 7)</td></tr>
+                        <tr><td class="fw-bold text-primary">P3</td><td><code>d2 ⊕ d3 ⊕ d4</code></td><td>Bit data ke-2, ke-3, dan ke-4 dalam blok (Posisi 5, 6, 7)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <h6 class="fw-bold text-dark mt-4"><i class="fa-solid fa-magnifying-glass-location text-primary me-1"></i> C. Pola Nilai Sindrom (0 sampai 7)</h6>
+            <p class="small mb-2">Rumus Sindrom: <span class="bit-pill">S1 = P1_in ⊕ P1_tgt | S2 = P2_in ⊕ P2_tgt | S3 = P3_in ⊕ P3_tgt</span> dan <span class="bit-pill">Nilai Sindrom = (S3 × 4) + (S2 × 2) + (S1 × 1)</span></p>
+            <div class="table-responsive mb-3">
+                <table class="table table-bordered table-sm text-center table-box bg-white small">
+                    <thead class="table-dark">
+                        <tr><th>Nilai Sindrom</th><th>Biner (S3 S2 S1)</th><th>Bit Paritas Bermasalah</th><th>Posisi pada Paket 7-Bit</th><th>Makna &amp; Pemetaan Koreksi</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr class="table-success"><td class="fw-bold">0</td><td><code>000</code></td><td>Tidak ada</td><td>-</td><td><strong>VALID / AMAN</strong></td></tr>
+                        <tr><td class="fw-bold">1</td><td><code>001</code></td><td>Hanya S1</td><td>Posisi 1 (P1)</td><td>Teori: Error P1 | Simulasi: Cadangan <strong>Bit Data ke-1 blok</strong></td></tr>
+                        <tr><td class="fw-bold">2</td><td><code>010</code></td><td>Hanya S2</td><td>Posisi 2 (P2)</td><td>Teori: Error P2 | Simulasi: Cadangan <strong>Bit Data ke-2 blok</strong></td></tr>
+                        <tr class="table-warning"><td class="fw-bold">3</td><td><code>011</code></td><td>S1 &amp; S2</td><td>Posisi 3 (d1)</td><td><strong>ERROR pada Bit Data ke-1 blok (d1)</strong></td></tr>
+                        <tr><td class="fw-bold">4</td><td><code>100</code></td><td>Hanya S3</td><td>Posisi 4 (P3)</td><td>Teori: Error P3 | Simulasi: Cadangan <strong>Bit Data ke-3 blok</strong></td></tr>
+                        <tr class="table-warning"><td class="fw-bold">5</td><td><code>101</code></td><td>S1 &amp; S3</td><td>Posisi 5 (d2)</td><td><strong>ERROR pada Bit Data ke-2 blok (d2)</strong></td></tr>
+                        <tr class="table-warning"><td class="fw-bold">6</td><td><code>110</code></td><td>S2 &amp; S3</td><td>Posisi 6 (d3)</td><td><strong>ERROR pada Bit Data ke-3 blok (d3)</strong></td></tr>
+                        <tr class="table-warning"><td class="fw-bold">7</td><td><code>111</code></td><td>S1, S2, S3</td><td>Posisi 7 (d4)</td><td><strong>ERROR pada Bit Data ke-4 blok (d4)</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="alert alert-info small mb-2">
+                <strong><i class="fa-solid fa-arrows-rotate me-1"></i> Batas Kemampuan:</strong> Hamming Code (7,4) bekerja dengan prinsip <em>Single Error Correction (SEC)</em> (maksimal 1 bit salah per blok 4-bit).
+            </div>
+            <div class="text-end mt-4">
+                <a href="{{ url_for('cek_pasien') }}" class="btn btn-primary fw-bold">Coba Simulasi Sekarang <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function checkMateriScroll() {
+        const box3 = document.getElementById('materiBox3');
+        if (!box3) return;
+        if (box3.getBoundingClientRect().top <= window.innerHeight * 0.88) {
+            box3.classList.add('visible');
+        }
+    }
+    window.addEventListener('scroll', checkMateriScroll, { passive: true });
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => { document.getElementById('materiTitle').classList.add('show'); document.getElementById('materiBackBtn').classList.add('show'); }, 100);
+        setTimeout(() => { document.getElementById('materiSubtitle').classList.add('show'); }, 450);
+        setTimeout(() => { document.getElementById('materiBox1').classList.add('show'); }, 850);
+        setTimeout(() => { document.getElementById('materiBox2').classList.add('show'); setTimeout(checkMateriScroll, 300); }, 1250);
+    });
+</script>
+</body>
+</html>

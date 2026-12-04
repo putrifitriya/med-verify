@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul Dekode Parity & Hamming Code (7,4)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&display=swap" rel="stylesheet">
+    <style>
+        body { min-height: 100vh; margin: 0; overflow-x: hidden; background: #0b1920; }
+        .bg-photo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; animation: gentlePan 14s ease-in-out infinite alternate; }
+        @keyframes gentlePan { 0% { transform: scale(1); } 100% { transform: scale(1.07) translate(-1%, -1%); } }
+        .bg-dimmer { position: fixed; inset: 0; background: rgba(10, 22, 30, 0.65); z-index: 1; }
+        .content-wrap { position: relative; z-index: 2; animation: pageFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+        @keyframes pageFadeSlide { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+        .font-yowa-title { font-family: 'Fraunces', Georgia, serif; font-weight: 900; color: #fdf3c7; text-shadow: 0 4px 16px rgba(0,0,0,0.65); }
+        .glass-card { background: rgba(255, 255, 255, 0.95); border-radius: 12px; overflow: hidden; }
+        .bit-box { font-family: 'Courier New', Courier, monospace; word-break: break-all; background: #1e1e1e; color: #33ff33; padding: 12px; border-radius: 8px; font-size: 0.9rem; }
+        .card-header-custom { font-weight: bold; font-size: 1.1rem; }
+        .step-box { background: #ffffff; border: 1px solid #dee2e6; border-left: 4px solid #0d6efd; padding: 12px; margin-bottom: 12px; border-radius: 4px; }
+        .step-title { font-weight: bold; color: #0d6efd; margin-bottom: 6px; }
+        .explanation-box { background: #f8f9fa; border-left: 3px solid #6c757d; padding: 8px 12px; font-size: 0.88rem; border-radius: 3px; }
+    </style>
+</head>
+<body>
+<img class="bg-photo" src="{{ url_for('static', filename='foto2.jpeg') }}" alt="Background">
+<div class="bg-dimmer"></div>
+
+<div class="container py-5 content-wrap">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <h2 class="font-yowa-title fs-2 mb-0"><i class="fa-solid fa-graduation-cap text-info me-2"></i>Media Pembelajaran Teori Koding (Parity &amp; Hamming 7,4)</h2>
+        <a href="{{ url_for('cek_pasien') }}" class="btn btn-outline-light mt-2 mt-md-0">← Kembali ke Form Uji</a>
+    </div>
+
+    <!-- 1. Input Data Per Atribut -->
+    <div class="card glass-card mb-4 shadow-sm">
+        <div class="card-header bg-secondary text-white card-header-custom">1. Input Data Medis Pasien Per-Atribut</div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-5 mb-2"><strong>Nama Pasien:</strong> <span class="text-danger fw-bold fs-5">{{ input_data.name }}</span></div>
+                <div class="col-md-2 mb-2"><strong>Gol. Darah:</strong> <span class="text-danger fw-bold fs-5">{{ input_data.blood }}</span></div>
+                <div class="col-md-2 mb-2"><strong>Tek. Darah:</strong> <span class="text-danger fw-bold fs-5">{{ input_data.bp }}</span></div>
+                <div class="col-md-3 mb-2"><strong>Suhu Tubuh:</strong> <span class="text-danger fw-bold fs-5">{{ input_data.temp }} °C</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. ANALISIS PARITY CHECK -->
+    <div class="card glass-card mb-4 shadow-sm">
+        <div class="card-header bg-warning text-dark card-header-custom">
+            <i class="fa-solid fa-calculator me-2"></i>2. Analisis Parity Check Per-Karakter pada Atribut Medis
+        </div>
+        <div class="card-body">
+            <div class="row text-center mb-4">
+                <div class="col-md-4"><div class="p-3 border rounded bg-light"><small class="text-muted d-block">Aturan Mode Paritas</small><strong class="text-primary fs-6">{{ parity_res.rule_name }}</strong></div></div>
+                <div class="col-md-4"><div class="p-3 border rounded bg-light"><small class="text-muted d-block">Total Bit Data Murni</small><strong class="fs-5">{{ parity_res.total_system_bits }} Bit</strong></div></div>
+                <div class="col-md-4"><div class="p-3 border rounded bg-light"><small class="text-muted d-block">Karakter dengan Error Paritas</small><strong class="fs-5 {% if parity_res.total_char_errors > 0 %}text-danger{% else %}text-success{% endif %}">{{ parity_res.total_char_errors }} Karakter</strong></div></div>
+            </div>
+
+            {% for attr in parity_res.attr_parity_results %}
+                <div class="step-box">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="step-title fs-6"><i class="fa-solid fa-tag me-1"></i>Atribut: {{ attr.attr_name }} ("{{ attr.raw_value }}")</span>
+                        <span class="badge bg-secondary font-monospace">{{ attr.binary_stream }}</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered bg-white text-center mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Posisi</th><th>Karakter</th><th>Biner ASCII (8-Bit)</th><th>Jumlah Bit '1'</th><th>Bit Paritas (P)</th><th>Status Paritas ({{ parity_res.mode }})</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cd in attr.char_details %}
+                                <tr>
+                                    <td>{{ cd.char_pos }}</td>
+                                    <td class="fw-bold text-primary">'{{ cd.char }}'</td>
+                                    <td class="font-monospace">{{ cd.binary }}</td>
+                                    <td class="fw-bold">{{ cd.count_ones }}</td>
+                                    <td class="font-monospace fw-bold text-info">{{ cd.parity_bit }}</td>
+                                    <td>
+                                        {% if cd.is_error %}
+                                            <span class="badge bg-danger">Error</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Valid</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 3. DEKODE HAMMING CODE (7,4) -->
+    <div class="card glass-card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white card-header-custom">
+            <i class="fa-solid fa-diagram-project me-2"></i>3. Dekode Hamming Code (7,4) Murni Via Vektor Sindrom
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <h6><i class="fa-solid fa-book-open me-2"></i>Panduan Mudah Memahami Langkah Koreksi Hamming Code (7,4):</h6>
+                <ol class="mb-0 ps-3">
+                    <li class="mb-1"><strong>Membagi 1 Huruf (8-Bit) Menjadi 2 Potongan (Blok):</strong> Dipecah menjadi <strong>Blok 1 (Bit ke-1 s/d ke-4)</strong> dan <strong>Blok 2 (Bit ke-5 s/d ke-8)</strong>.</li>
+                    <li class="mb-1"><strong>Menghitung 3 Bit Paritas (Paket 7-Bit):</strong> Setiap blok 4-bit diberi 3 bit paritas (<code>P1 P2 d1 P3 d2 d3 d4</code>).</li>
+                    <li class="mb-1"><strong>Mencari Kode Sindrom (S1, S2, S3):</strong> Membandingkan paritas input dengan data asli via XOR.</li>
+                    <li class="mb-1"><strong>Menentukan Alamat Bit yang Salah:</strong> <code>Alamat Error = (S3 × 4) + (S2 × 2) + (S1 × 1)</code>.</li>
+                    <li><strong>Membalik Bit yang Rusak (Bit-Flipping):</strong> Membalik nilai bit pada posisi yang ditunjuk sindrom.</li>
+                </ol>
+            </div>
+
+            <p><strong>Total Bit Error Terkoreksi Sistem:</strong> <span class="badge bg-danger fs-6">{{ hamming_res.total_system_bit_errors }} Bit</span></p>
+
+            {% for attr in hamming_res.attributes_decoded %}
+                <div class="card mb-4 border-primary">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fa-solid fa-tag me-2"></i>Atribut: {{ attr.attr_name }}</h5>
+                        <span class="badge bg-light text-dark fs-6">Input: "{{ attr.input_val }}" → Target Rekonstruksi: "{{ attr.target_val }}"</span>
+                    </div>
+                    <div class="card-body">
+                        {% if attr.char_analysis %}
+                            {% for ca in attr.char_analysis %}
+                                <div class="card mb-3 border-warning">
+                                    <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center">
+                                        <span><strong>Karakter Posisi ke-{{ ca.char_pos }}:</strong> Input '<span class="text-danger">{{ ca.input_char }}</span>' → Target '<span class="text-success">{{ ca.target_char }}</span>'</span>
+                                        <span class="font-monospace">Input: <span class="text-danger fw-bold">{{ ca.input_bin }}</span> | Asli: <span class="text-success fw-bold">{{ ca.target_bin }}</span></span>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row mb-3">
+                                            {% for blk in ca.block_steps %}
+                                                <div class="col-md-6 mb-2">
+                                                    <div class="p-3 border rounded bg-white h-100">
+                                                        <strong class="text-primary d-block border-bottom pb-1 mb-2">
+                                                            <i class="fa-solid fa-cubes me-1"></i>Blok {{ blk.block_num }} (Input: {{ blk.data_bits }} | Asli: {{ blk.target_bits }})
+                                                        </strong>
+                                                        <small class="text-muted d-block mb-2">{{ blk.bit_range }}</small>
+                                                        <div class="alert alert-light border py-1 px-2 small font-monospace mb-2">
+                                                            Input: <code class="text-danger">{{ blk.codeword_7bit_in }}</code> ({{ blk.p_in_str }})<br>
+                                                            Asli: <code class="text-success">{{ blk.codeword_7bit_tgt }}</code> ({{ blk.p_tgt_str }})
+                                                        </div>
+                                                        <div class="font-monospace small mb-2">
+                                                            S1 = {{ blk.s1_calc }} | S2 = {{ blk.s2_calc }} | S3 = {{ blk.s3_calc }}<br>
+                                                            <span class="badge bg-dark mt-1">Vektor: ({{ blk.syndrome_vector }})</span>
+                                                        </div>
+                                                        <div class="font-monospace small mb-2"><code>{{ blk.pos_calc_str }}</code></div>
+                                                        <div class="explanation-box mt-2">
+                                                            <span class="badge {% if blk.error_detected %}bg-danger{% else %}bg-success{% endif %} my-1">{{ blk.status_summary }}</span>
+                                                            <ol class="mb-1 ps-3 mt-1">
+                                                                {% for step_text in blk.step_by_step_layman %}
+                                                                    <li class="mb-1">{{ step_text }}</li>
+                                                                {% endfor %}
+                                                            </ol>
+                                                            {% if blk.is_multi_error %}
+                                                                <div class="alert alert-warning border-warning py-2 px-2 mt-2 mb-0 small">
+                                                                    <strong>Catatan Multi-Error:</strong> {{ blk.multi_error_note }}
+                                                                </div>
+                                                            {% endif %}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                        <ul class="mb-2">
+                                            {% for bf in ca.bit_flips %}
+                                                <li>Bit posisi ke-<strong>{{ bf.bit_index }}</strong> dibalik dari <span class="badge bg-danger">{{ bf.orig }}</span> → <span class="badge bg-success">{{ bf.corr }}</span> (Asli: <code>{{ ca.target_bin }}</code> = '<strong>{{ ca.target_char }}</strong>').</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="alert alert-success mb-0 py-2">✅ Atribut <strong>{{ attr.attr_name }}</strong> 100% Valid! Seluruh Vektor Sindrom S1=0, S2=0, S3=0.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+
+            <h5 class="text-success mt-4"><i class="fa-solid fa-square-check me-2"></i>4. Rekonstruksi Data Rekam Medis Pasien Akhir</h5>
+            <table class="table table-bordered text-center shadow-sm bg-white">
+                <thead class="table-success">
+                    <tr><th>Nama Panjang Pasien</th><th>Golongan Darah</th><th>Tekanan Darah</th><th>Suhu Tubuh (°C)</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-bold fs-5 text-primary">{{ hamming_res.best_patient.name }}</td>
+                        <td><span class="badge bg-info text-dark fs-6">{{ hamming_res.best_patient.blood }}</span></td>
+                        <td class="fs-6">{{ hamming_res.best_patient.bp }}</td>
+                        <td class="fs-6">{{ hamming_res.best_patient.temp }} °C</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
